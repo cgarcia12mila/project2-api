@@ -68,24 +68,29 @@ Flyway creates the schema and loads the seed data on the first application start
 
 ## Configuration
 
-The main configuration file is `src/main/resources/application.properties`.
+The application reads its settings from environment variables. The file `src/main/resources/application.properties` maps them to Spring properties.
 
-| Property | Default | Description |
-|---|---|---|
-| `spring.datasource.url` | `jdbc:postgresql://localhost:5432/project2_db` | JDBC connection URL |
-| `spring.datasource.username` | `project2` | Database user |
-| `spring.datasource.password` | `${DB_PASSWORD}` | Read from the `DB_PASSWORD` environment variable |
-| `app.cors.allowed-origins` | None (required) | Comma-separated list of origins allowed to call `/api/**` |
+| Environment variable | Spring property | Required | Example | Description |
+|---|---|---|---|---|
+| `DB_HOST` | `spring.datasource.url` (host) | Yes | `localhost` | PostgreSQL host |
+| `DB_PORT` | `spring.datasource.url` (port) | Yes | `5432` | PostgreSQL port |
+| `DB_NAME` | `spring.datasource.url` (database) | Yes | `project2_db` | Database name |
+| `DB_USER` | `spring.datasource.username` | Yes | `project2` | Database user |
+| `DB_PASSWORD` | `spring.datasource.password` | Yes | `change-me` | Database password |
 
-Spring Boot reads environment variables that override any property. Use these overrides to change settings without editing files:
+The application fails to start if any required variable is unset.
+
+Set the variables before you run the application:
 
 ```bash
+export DB_HOST=localhost
+export DB_PORT=5432
+export DB_NAME=project2_db
+export DB_USER=project2
 export DB_PASSWORD='change-me'
-export SPRING_DATASOURCE_URL='jdbc:postgresql://db-host:5432/project2_db'
-export APP_CORS_ALLOWEDORIGINS='http://localhost:5500'
 ```
 
-The application fails to start if `app.cors.allowed-origins` is not set. Set it either in `application.properties` or through `APP_CORS_ALLOWEDORIGINS`.
+CORS is set in `application.properties` as `app.cors.allowed-origins=*`, which allows requests from any origin. Use this value only during development. Before deployment, replace it with the exact front-end origin, for example `https://shop.example.com`. Spring also reads the `APP_CORS_ALLOWEDORIGINS` environment variable, which overrides the property. Use a comma-separated list for multiple origins.
 
 ## Build and test
 
