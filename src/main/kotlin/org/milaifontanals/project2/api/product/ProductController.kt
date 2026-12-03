@@ -9,9 +9,14 @@ class ProductController(
 ) {
     // GET /api/products
     // GET /api/products?type=book
+    // GET /api/products?name=torn
+    // GET /api/products?type=book&name=torn
     @GetMapping
-    fun list(@RequestParam(required = false) type: ProductType?): List<ProductResponse> =
-        productService.findAll(type)
+    fun list(
+        @RequestParam(required = false) type: ProductType?,
+        @RequestParam(required = false) name: String?
+    ): List<ProductResponse> =
+        productService.findAll(type, name)
 
     // GET /api/products/{id}
     @GetMapping("/{id}")
