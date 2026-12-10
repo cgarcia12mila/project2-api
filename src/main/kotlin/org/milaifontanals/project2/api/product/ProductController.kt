@@ -1,5 +1,7 @@
 package org.milaifontanals.project2.api.product
 
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
 import org.milaifontanals.project2.api.vat.VatCode
 import org.springframework.web.bind.annotation.*
 import java.math.BigDecimal
@@ -9,24 +11,78 @@ import java.math.BigDecimal
 class ProductController(
     private val productService: ProductService
 ) {
-    // GET /api/products?type=book&name=torn
-    // GET /api/products?vatCode=REDUCED&sort=price,desc
-    // GET /api/products?type=course&minDurationMinutes=120&maxDurationMinutes=480
-    // GET /api/products?type=material&minWeightGrams=100&maxWeightGrams=1000
-    // GET /api/products?type=book&isbn=978-84-000-0001-1
+
     @GetMapping
+    @Operation(
+        summary = "List products",
+        description = """
+Returns the products that match every supplied filter (combined with AND). Results are sorted by `sort`, with ties broken by `id` ascending.
+
+**Course filters** require `type=course`: `minDurationMinutes`, `maxDurationMinutes`.
+
+**Weight filters** require `type=manufactured` or `type=material`: `minWeightGrams`, `maxWeightGrams`.
+
+**Book filters** require `type=book`: `editorial`, `isbn`.
+
+A type-specific filter sent without its matching `type` returns `400`.
+        """
+    )
     fun list(
+        @Parameter(description = "Only products of this type. Required by the course, weight, and book filters.")
         @RequestParam(required = false) type: ProductType?,
+
+        @Parameter(description = "Case-insensitive partial match on the name.", example = "torn")
         @RequestParam(required = false) name: String?,
+
+        @Parameter(description = "Only products with this VAT code.")
         @RequestParam(required = false) vatCode: VatCode?,
+
+        @Parameter(description = "Price greater than or equal to this value.", example = "20")
         @RequestParam(required = false) minPrice: BigDecimal?,
+
+        @Parameter(description = "Price less than or equal to this value.", example = "100")
         @RequestParam(required = false) maxPrice: BigDecimal?,
+
+        @Parameter(
+            description = "Course only (`type=course`). Duration greater than or equal to this value, in minutes.",
+            example = "120"
+        )
         @RequestParam(required = false) minDurationMinutes: Int?,
+
+        @Parameter(
+            description = "Course only (`type=course`). Duration less than or equal to this value, in minutes.",
+            example = "480"
+        )
         @RequestParam(required = false) maxDurationMinutes: Int?,
+
+        @Parameter(
+            description = "Manufactured or material only (`type=manufactured` or `type=material`). Weight greater than or equal to this value, in grams.",
+            example = "100"
+        )
         @RequestParam(required = false) minWeightGrams: BigDecimal?,
+
+        @Parameter(
+            description = "Manufactured or material only (`type=manufactured` or `type=material`). Weight less than or equal to this value, in grams.",
+            example = "1000"
+        )
         @RequestParam(required = false) maxWeightGrams: BigDecimal?,
+
+        @Parameter(
+            description = "Book only (`type=book`). Case-insensitive partial match on the publisher.",
+            example = "Edicions del Taller"
+        )
         @RequestParam(required = false) editorial: String?,
+
+        @Parameter(
+            description = "Book only (`type=book`). Exact ISBN match.",
+            example = "978-84-000-0001-1"
+        )
         @RequestParam(required = false) isbn: String?,
+
+        @Parameter(
+            description = "Sort as `field,direction`. Fields: `id`, `name`, `price`. Directions: `asc`, `desc`.",
+            example = "price,desc"
+        )
         @RequestParam(required = false) sort: String?
     ): List<ProductResponse> =
         productService.findAll(
@@ -46,8 +102,11 @@ class ProductController(
             )
         )
 
-    // GET /api/products/{id}
     @GetMapping("/{id}")
-    fun get(@PathVariable id: Long): ProductResponse =
+    @Operation(summary = "Get one product", description = "Returns one product with its type-specific `details`.")
+    fun get(
+        @Parameter(description = "Product ID.", example = "1")
+        @PathVariable id: Long
+    ): ProductResponse =
         productService.findById(id)
 }
