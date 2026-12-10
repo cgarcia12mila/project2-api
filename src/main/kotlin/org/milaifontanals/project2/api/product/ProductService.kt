@@ -9,9 +9,11 @@ import org.springframework.transaction.annotation.Transactional
 class ProductService(
     private val productRepository: ProductRepository
 ) {
-    fun findAll(type: ProductType?, name: String?): List<ProductResponse> =
-        productRepository.findAll(ProductSpecifications.filter(type, name))
+    fun findAll(filter: ProductFilter): List<ProductResponse> {
+        filter.validate()
+        return productRepository.findAll(ProductSpecifications.filter(filter))
             .map { it.toResponse() }
+    }
 
     fun findById(id: Long): ProductResponse {
         val product = productRepository.findByIdWithVat(id)

@@ -91,7 +91,7 @@ CREATE DATABASE project2_db OWNER project2;
 
 | Method | Path | Description | Success | Errors |
 |---|---|---|---|---|
-| `GET` | `/api/products` | List products, with optional filters | `200` | `400` |
+| `GET` | `/api/products` | List products, with optional filters and sorting | `200` | `400` |
 | `GET` | `/api/products/{id}` | Get one product | `200` | `404` |
 
 Order endpoints are planned but not yet implemented.
@@ -100,15 +100,47 @@ Order endpoints are planned but not yet implemented.
 
 `GET /api/products`
 
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `course`, `book`, `manufactured`, `material` | Returns only products of this type |
-| `name` | string | Case-insensitive partial match on the name |
+All parameters are optional. Filters combine with AND.
 
-Results are sorted by `id` ascending. No matches returns `[]`.
+| Parameter | Type | Applies to | Description |
+|---|---|---|---|
+| `type` | `course`, `book`, `manufactured`, `material` | All products | Returns only products of this type |
+| `name` | string | All products | Case-insensitive partial match on the name |
+| `vatCode` | `GENERAL`, `REDUCED`, `SUPER_REDUCED` | All products | Returns only products with this VAT code |
+| `minPrice` | decimal, `>= 0` | All products | Price greater than or equal to the value |
+| `maxPrice` | decimal, `>= 0` | All products | Price less than or equal to the value |
+| `minDurationMinutes` | integer, `>= 0` | `type=course` | Duration greater than or equal to the value |
+| `maxDurationMinutes` | integer, `>= 0` | `type=course` | Duration less than or equal to the value |
+| `minWeightGrams` | decimal, `>= 0` | `type=manufactured` or `type=material` | Weight greater than or equal to the value |
+| `maxWeightGrams` | decimal, `>= 0` | `type=manufactured` or `type=material` | Weight less than or equal to the value |
+| `editorial` | string | `type=book` | Case-insensitive partial match on the publisher |
+| `isbn` | string | `type=book` | Exact match on the ISBN |
+| `sort` | `field,direction` | All products | Sort field: `id`, `name`, or `price`. Direction: `asc` or `desc`. Default: `id,asc` |
+
+Validation rules:
+
+- `minPrice`, `minWeightGrams`, and `minDurationMinutes` must not exceed their `max` counterparts. Otherwise the server returns `400`.
+- Numeric filters must not be negative. Otherwise the server returns `400`.
+- Type-specific filters require the matching `type`. Otherwise the server returns `400`.
+- An unknown `type`, `vatCode`, or `sort` value, or a non-numeric number, returns `400`.
+
+Results are sorted by `sort`. Ties are broken by `id` ascending. No matches returns `[]`.
 
 ```bash
-curl "http://localhost:8080/api/products?type=book&name=torn"
+# Products taxed at the reduced rate, most expensive first
+curl "http://localhost:8080/api/products?vatCode=REDUCED&sort=price,desc"
+
+# Courses between 2 and 8 hours
+curl "http://localhost:8080/api/products?type=course&minDurationMinutes=120&maxDurationMinutes=480"
+
+# Materials between 100 g and 1 kg
+curl "http://localhost:8080/api/products?type=material&minWeightGrams=100&maxWeightGrams=1000"
+
+# Book by ISBN
+curl "http://localhost:8080/api/products?type=book&isbn=978-84-000-0001-1"
+
+# Invalid: minPrice greater than maxPrice, returns 400
+curl "http://localhost:8080/api/products?minPrice=50&maxPrice=20"
 ```
 
 ### Get product
@@ -158,17 +190,20 @@ VAT codes from the seed data:
 
 ### Errors
 
+All errors use RFC 7807 `ProblemDetail`. Example for an invalid filter:
+
 ```json
 {
   "type": "about:blank",
-  "title": "Product not found",
-  "status": 404,
-  "detail": "Product 999 not found",
-  "instance": "/api/products/999"
+  "title": "Invalid filter",
+  "status": 400,
+  "detail": "minPrice must not be greater than maxPrice",
+  "instance": "/api/products"
 }
 ```
 
-| Status | When |
-|---|---|
-| `400 Bad Request` | `type` is not a valid product type |
-| `404 Not Found` | No product has the requested `id` |
+| Status | `title` | When |
+|---|---|---|
+| `400 Bad Request` | `Invalid filter` | A range is inverted, a value is negative, a type-specific filter lacks its matching `type`, or `sort` is malformed |
+| `400 Bad Request` | `Invalid parameter` | A parameter cannot be converted, for example `type=dvd`, `vatCode=FOO`, or `minPrice=abc` |
+| `404 Not Found` | `Product not found` | No product has the requested `id` |
