@@ -1,0 +1,6 @@
+DB_HOST: localhost
+DB_PORT: 5432
+DB_NAME: project2_db
+DB_USER: project2
+DB_PASSWORD: changeme
+CORS_ALLOWED_ORIGINS: http://localhost:5173
