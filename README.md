@@ -163,7 +163,6 @@ The `details` object depends on `type`.
   "price": 120.00,
   "vatAmount": 25.20,
   "priceWithVat": 145.20,
-  "imageUrl": "https://example.com/images/curs-torn.png",
   "type": "course",
   "vat": { "code": "GENERAL", "ratePercent": 21.00 },
   "details": { "durationMinutes": 480 }
@@ -184,6 +183,14 @@ VAT codes from the seed data:
 | `GENERAL` | 21.00 | Courses and manufactured products |
 | `REDUCED` | 10.00 | Materials |
 | `SUPER_REDUCED` | 4.00 | Books |
+
+### Get product image
+
+`GET /api/products/{id}/image`
+
+```bash
+curl "http://localhost:8080/api/products/1/image"
+```
 
 ### Errors
 

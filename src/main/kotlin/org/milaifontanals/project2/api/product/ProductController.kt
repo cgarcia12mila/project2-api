@@ -3,6 +3,10 @@ package org.milaifontanals.project2.api.product
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import org.milaifontanals.project2.api.vat.VatCode
+import org.springframework.core.io.ClassPathResource
+import org.springframework.core.io.Resource
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import java.math.BigDecimal
 
@@ -109,4 +113,23 @@ A type-specific filter sent without its matching `type` returns `400`.
         @PathVariable id: Long
     ): ProductResponse =
         productService.findById(id)
+
+    @GetMapping("/{id}/image", produces = [MediaType.IMAGE_PNG_VALUE])
+    @Operation(
+        summary = "Get a product's image",
+        description = "Returns the specified product's image."
+    )
+    fun getImage(
+        @Parameter(description = "Product ID.", example = "1")
+        @PathVariable id: Long
+    ): ResponseEntity<Resource> {
+        val resource = ClassPathResource("static/images/products/$id.png")
+
+        if (!resource.exists() || !resource.isReadable)
+            return ResponseEntity.notFound().build()
+
+        return ResponseEntity.ok()
+            .contentType(MediaType.IMAGE_PNG)
+            .body(resource)
+    }
 }

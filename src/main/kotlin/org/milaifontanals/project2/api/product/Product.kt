@@ -25,9 +25,6 @@ abstract class Product(
     @Column(nullable = false, precision = 10, scale = 2)
     var price: BigDecimal = BigDecimal.ZERO
 
-    @Column(name = "image_url", length = 500)
-    var imageUrl: String? = null
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "vat_rate_id", nullable = false)
     var vatRate: VatRate? = null

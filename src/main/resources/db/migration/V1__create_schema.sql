@@ -16,7 +16,6 @@ CREATE TABLE products (
     name         VARCHAR(150)  NOT NULL,
     description  TEXT,
     price        NUMERIC(10,2) NOT NULL CHECK (price >= 0),
-    image_url    VARCHAR(500),
     type         VARCHAR(20)   NOT NULL
                  CHECK (type IN ('course', 'book', 'manufactured', 'material')),
     vat_rate_id  INTEGER       NOT NULL REFERENCES vat_rates (id),

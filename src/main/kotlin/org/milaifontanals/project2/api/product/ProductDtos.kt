@@ -36,7 +36,6 @@ data class ProductResponse(
     val description: String?,
     val price: BigDecimal,
     val priceWithVat: BigDecimal,
-    val imageUrl: String?,
     val type: ProductType,
     val vat: VatResponse,
     val details: ProductDetails
@@ -50,7 +49,6 @@ fun Product.toResponse(): ProductResponse {
         description = description,
         price = price,
         priceWithVat = price.add(calculateVat(price, rate.ratePercent)),
-        imageUrl = imageUrl,
         type = type,
         vat = VatResponse(
             code = vatRate!!.code,
