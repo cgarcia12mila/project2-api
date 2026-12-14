@@ -161,15 +161,12 @@ The `details` object depends on `type`.
   "name": "Iniciació al torn de ceramista",
   "description": "Curs pràctic de quatre sessions per aprendre a centrar i modelar el fang al torn.",
   "price": 120.00,
+  "vatAmount": 25.20,
+  "priceWithVat": 145.20,
   "imageUrl": "https://example.com/images/curs-torn.png",
   "type": "course",
-  "vat": {
-    "code": "GENERAL",
-    "ratePercent": 21.00
-  },
-  "details": {
-    "durationMinutes": 480
-  }
+  "vat": { "code": "GENERAL", "ratePercent": 21.00 },
+  "details": { "durationMinutes": 480 }
 }
 ```
 
