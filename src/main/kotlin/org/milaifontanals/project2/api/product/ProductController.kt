@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*
 import java.math.BigDecimal
 
 @RestController
-@RequestMapping("/api/products")
+@RequestMapping("/api/products", "/api/products/")
 class ProductController(
     private val productService: ProductService
 ) {
@@ -35,58 +35,37 @@ A type-specific filter sent without its matching `type` returns `400`.
         @Parameter(description = "Only products of this type. Required by the course, weight, and book filters.")
         @RequestParam(required = false) type: ProductType?,
 
-        @Parameter(description = "Case-insensitive partial match on the name.", example = "torn")
+        @Parameter(description = "Case-insensitive partial match on the name.")
         @RequestParam(required = false) name: String?,
 
         @Parameter(description = "Only products with this VAT code.")
         @RequestParam(required = false) vatCode: VatCode?,
 
-        @Parameter(description = "Price greater than or equal to this value.", example = "20")
+        @Parameter(description = "Price greater than or equal to this value.")
         @RequestParam(required = false) minPrice: BigDecimal?,
 
-        @Parameter(description = "Price less than or equal to this value.", example = "100")
+        @Parameter(description = "Price less than or equal to this value.")
         @RequestParam(required = false) maxPrice: BigDecimal?,
 
-        @Parameter(
-            description = "Course only (`type=course`). Duration greater than or equal to this value, in minutes.",
-            example = "120"
-        )
+        @Parameter(description = "Course only (`type=course`). Duration greater than or equal to this value, in minutes.")
         @RequestParam(required = false) minDurationMinutes: Int?,
 
-        @Parameter(
-            description = "Course only (`type=course`). Duration less than or equal to this value, in minutes.",
-            example = "480"
-        )
+        @Parameter(description = "Course only (`type=course`). Duration less than or equal to this value, in minutes.")
         @RequestParam(required = false) maxDurationMinutes: Int?,
 
-        @Parameter(
-            description = "Manufactured or material only (`type=manufactured` or `type=material`). Weight greater than or equal to this value, in grams.",
-            example = "100"
-        )
+        @Parameter(description = "Manufactured or material only (`type=manufactured` or `type=material`). Weight greater than or equal to this value, in grams.")
         @RequestParam(required = false) minWeightGrams: BigDecimal?,
 
-        @Parameter(
-            description = "Manufactured or material only (`type=manufactured` or `type=material`). Weight less than or equal to this value, in grams.",
-            example = "1000"
-        )
+        @Parameter(description = "Manufactured or material only (`type=manufactured` or `type=material`). Weight less than or equal to this value, in grams.")
         @RequestParam(required = false) maxWeightGrams: BigDecimal?,
 
-        @Parameter(
-            description = "Book only (`type=book`). Case-insensitive partial match on the publisher.",
-            example = "Edicions del Taller"
-        )
+        @Parameter(description = "Book only (`type=book`). Case-insensitive partial match on the publisher.")
         @RequestParam(required = false) editorial: String?,
 
-        @Parameter(
-            description = "Book only (`type=book`). Exact ISBN match.",
-            example = "978-84-000-0001-1"
-        )
+        @Parameter(description = "Book only (`type=book`). Exact ISBN match.")
         @RequestParam(required = false) isbn: String?,
 
-        @Parameter(
-            description = "Sort as `field,direction`. Fields: `id`, `name`, `price`. Directions: `asc`, `desc`.",
-            example = "price,desc"
-        )
+        @Parameter(description = "Sort as `field,direction`. Fields: `id`, `name`, `price`. Directions: `asc`, `desc`.")
         @RequestParam(required = false) sort: String?
     ): List<ProductResponse> =
         productService.findAll(
