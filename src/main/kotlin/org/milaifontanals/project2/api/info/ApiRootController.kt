@@ -6,9 +6,11 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.servlet.view.RedirectView
 
 @RestController
-@RequestMapping("/api")
 class ApiRootController {
 
-    @GetMapping
-    fun root(): RedirectView = RedirectView("/swagger-ui.html")
+    @GetMapping("/")
+    fun home(): RedirectView = RedirectView("/api")
+
+    @GetMapping("/api/")
+    fun trailingSlash(): RedirectView = RedirectView("/api")
 }

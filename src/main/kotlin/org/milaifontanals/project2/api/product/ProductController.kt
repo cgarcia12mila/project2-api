@@ -8,13 +8,25 @@ import org.springframework.core.io.Resource
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.servlet.view.RedirectView
 import java.math.BigDecimal
 
 @RestController
-@RequestMapping("/api/products", "/api/products/")
+@RequestMapping("/api/products")
 class ProductController(
     private val productService: ProductService
 ) {
+    @GetMapping("/")
+    fun listRedirect(): RedirectView =
+        RedirectView("/api/products").apply { setPropagateQueryParams(true) }
+
+    @GetMapping("/{id}/")
+    fun getRedirect(@PathVariable id: Long): RedirectView =
+        RedirectView("/api/products/$id")
+
+    @GetMapping("/{id}/image/")
+    fun iamgeRedirect(@PathVariable id: Long): RedirectView =
+        RedirectView("/api/products/$id/image")
 
     @GetMapping
     @Operation(
