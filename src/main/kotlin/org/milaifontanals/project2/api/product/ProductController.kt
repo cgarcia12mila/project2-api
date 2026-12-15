@@ -1,5 +1,6 @@
 package org.milaifontanals.project2.api.product
 
+import io.swagger.v3.oas.annotations.Hidden
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import org.milaifontanals.project2.api.vat.VatCode
@@ -16,14 +17,17 @@ import java.math.BigDecimal
 class ProductController(
     private val productService: ProductService
 ) {
+    @Hidden
     @GetMapping("/")
     fun listRedirect(): RedirectView =
         RedirectView("/api/products").apply { setPropagateQueryParams(true) }
 
+    @Hidden
     @GetMapping("/{id}/")
     fun getRedirect(@PathVariable id: Long): RedirectView =
         RedirectView("/api/products/$id")
 
+    @Hidden
     @GetMapping("/{id}/image/")
     fun iamgeRedirect(@PathVariable id: Long): RedirectView =
         RedirectView("/api/products/$id/image")
